@@ -626,11 +626,7 @@ def create_mcp_server(project_scoped_tools: bool) -> FastMCP:
             service_token_header=config.api_key_service_token_header,
             service_token=config.api_key_service_token,
         )
-        logger.info(
-            "Initialized API key authentication service (validation URL: %s, TTL: %.0fs)",
-            config.api_key_validation_url,
-            config.api_key_cache_ttl,
-        )
+        logger.info("Initialized API key authentication service")
 
     # Mount plugin websocket hub at /hub/plugin when HTTP transport is active.
     # NOTE: Uses FastMCP private API because custom_route() only supports HTTP
