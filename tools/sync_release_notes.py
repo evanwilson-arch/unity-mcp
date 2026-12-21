@@ -30,6 +30,7 @@ import sys
 import textwrap
 import urllib.error
 import urllib.request
+import urllib.parse
 from collections import defaultdict
 from pathlib import Path
 
@@ -176,6 +177,17 @@ def _normalize_body(body: str | None) -> str:
     return body
 
 
+def _is_github_pr_bullet_line(line: str) -> bool:
+    if not line.startswith(("*", "-")):
+        return False
+    for token in re.findall(r"https?://[^\s)>\]]+", line):
+        parsed = urllib.parse.urlparse(token)
+        host = (parsed.hostname or "").lower()
+        if host in {"github.com", "www.github.com"} and "/pull/" in (parsed.path or ""):
+            return True
+    return False
+
+
 def _digest(body: str | None, max_chars: int = 280) -> str:
     """Pull a one-line digest for the README block. Prefers the first non-empty
     line that isn't a heading or list-of-PRs link."""
@@ -188,7 +200,7 @@ def _digest(body: str | None, max_chars: int = 280) -> str:
         # Skip headings and bullet-of-PR lines.
         if line.startswith(("#", ">", "**Full Changelog**")):
             continue
-        if line.startswith(("*", "-")) and "github.com" in line and "pull/" in line:
+        if _is_github_pr_bullet_line(line):
             continue
         # Strip bullet prefixes for the digest.
         line = re.sub(r"^[*-]\s+", "", line)
