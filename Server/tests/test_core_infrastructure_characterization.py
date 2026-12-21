@@ -25,6 +25,7 @@ import sys
 import threading
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 from unittest.mock import patch, MagicMock, AsyncMock, call
 from tempfile import TemporaryDirectory
 
@@ -857,8 +858,9 @@ class TestTelemetryConfigPrecedence:
 
             with patch("core.telemetry.TelemetryConfig._is_disabled", return_value=False):
                 config = TelemetryConfig()
+                parsed_endpoint = urlparse(config.endpoint)
 
-                assert "custom.endpoint.com" in config.endpoint
+                assert parsed_endpoint.hostname == "custom.endpoint.com"
 
     def test_telemetry_config_endpoint_env_override(self):
         """Verify telemetry endpoint can be overridden via env variable."""
